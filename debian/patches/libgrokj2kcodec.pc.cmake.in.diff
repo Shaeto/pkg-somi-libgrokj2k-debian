@@ -1,0 +1,9 @@
+--- somi-libgrokj2k-20.0.5-orig/src/lib/codec/libgrokj2kcodec.pc.cmake.in	2026-01-27 17:34:21.295766600 +0300
++++ somi-libgrokj2k-20.0.5/src/lib/codec/libgrokj2kcodec.pc.cmake.in	2026-01-28 13:12:08.860654604 +0300
+@@ -9,5 +9,5 @@
+ Description: Full JPEG 2000 codec (Part 1)
+ URL: https://grokcompression.com
+ Version: @GROK_VERSION@
+-Libs: -L${libdir} -lgrokj2k -lgrokj2kcodec
++Libs: -L${libdir} -lgrokj2k -lgrokj2kcodec -Wl,-rpath,${libdir}
+ Cflags: -I${includedir}

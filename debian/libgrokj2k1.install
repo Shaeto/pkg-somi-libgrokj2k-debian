@@ -1,0 +1,2 @@
+usr/lib/*/${package_owner}/libgrokj2k.so.*
+usr/lib/*/${package_owner}/libgrokj2kcodec.so.*

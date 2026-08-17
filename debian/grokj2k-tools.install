@@ -1,0 +1,2 @@
+usr/lib/${package_owner}/*
+usr/share/man/man1/*.1

@@ -1,0 +1,5 @@
+usr/lib/*/${package_owner}/libgrokj2k.so
+usr/lib/*/${package_owner}/libgrokj2kcodec.so
+usr/lib/*/cmake/grok-*/*.cmake
+usr/lib/*/pkgconfig/${package_prefix}libgrok*.pc
+usr/include/${package_owner}/grok-*

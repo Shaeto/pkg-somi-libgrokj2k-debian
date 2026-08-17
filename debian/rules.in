@@ -1,0 +1,63 @@
+#!/usr/bin/make -f
+#export DH_VERBOSE=1
+
+
+vafilt = $(subst $(2)=,,$(filter $(2)=%,$(1)))
+DPKG_VARS := $(shell dpkg-architecture)
+DEB_TARGET_ARCH       ?= $(call vafilt,$(DPKG_VARS),DEB_TARGET_ARCH)
+DEB_TARGET_GNU_CPU    ?= $(call vafilt,$(DPKG_VARS),DEB_TARGET_GNU_CPU)
+DEB_TARGET_GNU_TYPE   ?= $(call vafilt,$(DPKG_VARS),DEB_TARGET_GNU_TYPE)
+DEB_BUILD_GNU_TYPE    ?= $(call vafilt,$(DPKG_VARS),DEB_BUILD_GNU_TYPE)
+DEB_TARGET_MULTIARCH  ?= $(call vafilt,$(DPKG_VARS),DEB_TARGET_MULTIARCH)
+
+target_libdir = lib/$(DEB_TARGET_MULTIARCH)/${package_owner}
+target_includedir = include/${package_owner}
+
+# as per upstream request:
+export DEB_CXXFLAGS_MAINT_APPEND = -fvisibility=hidden
+
+%:
+	dh $@
+
+CMAKE_EXTRA_FLAGS += -DCMAKE_BUILD_TYPE:STRING=Release \
+  -DFETCHCONTENT_FULLY_DISCONNECTED:BOOL=OFF \
+  -DCMAKE_SKIP_RPATH:BOOL=ON \
+  -DBUILD_TESTING:BOOL=OFF \
+  -DGRK_BUILD_DOC:BOOL=ON \
+  -DGRK_BUILD_LCMS2:BOOL=OFF \
+  -DGRK_BUILD_LIBPNG:BOOL=OFF \
+  -DGRK_BUILD_LIBTIFF:BOOL=OFF \
+  -DCMAKE_INSTALL_BINDIR=lib/${package_owner} \
+  -DCMAKE_INSTALL_LIBDIR=${target_libdir} \
+  -DCMAKE_INSTALL_INCLUDEDIR=${target_includedir} \
+  -DCMAKE_CXX_STANDARD=20
+
+override_dh_auto_configure:
+	dh_auto_configure -- $(CMAKE_EXTRA_FLAGS)
+
+SOVERSION=1
+pkg_lib = libgrokj2k$(SOVERSION)
+pkg_dev = libgrokj2k$(SOVERSION)-dev
+pkg_bin = grokj2k-tools
+
+override_dh_missing:
+	# annoying cmake-fatal-error export stuff:
+	@for file in $$(find debian/tmp/usr/lib/$(DEB_TARGET_MULTIARCH)/cmake -name "GrokTargets*.cmake"); do \
+	    sed -i -e "s/FATAL_ERROR/STATUS/g" $$$$file; \
+	done
+	dh_missing --list-missing
+
+override_dh_install:
+	mv -f debian/tmp/usr/lib/$(DEB_TARGET_MULTIARCH)/${package_owner}/pkgconfig debian/tmp/usr/lib/$(DEB_TARGET_MULTIARCH)/
+	mv -f debian/tmp/usr/lib/$(DEB_TARGET_MULTIARCH)/pkgconfig/libgrokj2k.pc debian/tmp/usr/lib/$(DEB_TARGET_MULTIARCH)/pkgconfig/${package_prefix}libgrokj2k.pc
+	mv -f debian/tmp/usr/lib/$(DEB_TARGET_MULTIARCH)/pkgconfig/libgrokj2kcodec.pc debian/tmp/usr/lib/$(DEB_TARGET_MULTIARCH)/pkgconfig/${package_prefix}libgrokj2kcodec.pc
+	mv -f debian/tmp/usr/lib/$(DEB_TARGET_MULTIARCH)/${package_owner}/cmake debian/tmp/usr/lib/$(DEB_TARGET_MULTIARCH)/
+	dh_install
+
+VER_FULL = $(shell dpkg-parsechangelog -Sversion | cut -d - -f 1)
+
+debian/%.1: debian/grk_common.1.in
+	help2man --include=$< --output=$@ --name="Works with JPEG2000 files" \
+		--no-info --no-discard-stderr `basename $@ .1` --help-option=-h --version-string=$(VER_FULL)
+
+	echo "all missing man pages done"
