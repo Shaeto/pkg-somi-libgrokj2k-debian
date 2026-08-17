@@ -43,7 +43,7 @@ pkg_bin = grokj2k-tools
 override_dh_missing:
 	# annoying cmake-fatal-error export stuff:
 	@for file in $$(find debian/tmp/usr/lib/$(DEB_TARGET_MULTIARCH)/cmake -name "GrokTargets*.cmake"); do \
-	    sed -i -e "s/FATAL_ERROR/STATUS/g" $$$$file; \
+	    sed -i -e "s/FATAL_ERROR/STATUS/g" $$file; \
 	done
 	dh_missing --list-missing
 
