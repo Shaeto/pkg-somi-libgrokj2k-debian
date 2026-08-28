@@ -51,7 +51,6 @@ override_dh_install:
 	mv -f debian/tmp/usr/lib/$(DEB_TARGET_MULTIARCH)/${package_owner}/pkgconfig debian/tmp/usr/lib/$(DEB_TARGET_MULTIARCH)/
 	mv -f debian/tmp/usr/lib/$(DEB_TARGET_MULTIARCH)/pkgconfig/libgrokj2k.pc debian/tmp/usr/lib/$(DEB_TARGET_MULTIARCH)/pkgconfig/${package_prefix}libgrokj2k.pc
 	mv -f debian/tmp/usr/lib/$(DEB_TARGET_MULTIARCH)/pkgconfig/libgrokj2kcodec.pc debian/tmp/usr/lib/$(DEB_TARGET_MULTIARCH)/pkgconfig/${package_prefix}libgrokj2kcodec.pc
-	mv -f debian/tmp/usr/lib/$(DEB_TARGET_MULTIARCH)/${package_owner}/cmake debian/tmp/usr/lib/$(DEB_TARGET_MULTIARCH)/
 	dh_install
 
 VER_FULL = $(shell dpkg-parsechangelog -Sversion | cut -d - -f 1)

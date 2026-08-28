@@ -1,5 +1,5 @@
---- somi-libgrokj2k-20.0.5-orig/src/lib/core/libgrokj2k.pc.cmake.in	2026-01-27 17:34:21.300766500 +0300
-+++ somi-libgrokj2k-20.0.5/src/lib/core/libgrokj2k.pc.cmake.in	2026-01-28 13:07:52.308870903 +0300
+--- somi-libgrokj2k-20.4.0-orig/src/lib/core/libgrokj2k.pc.cmake.in	2026-01-27 17:34:21.300766500 +0300
++++ somi-libgrokj2k-20.4.0/src/lib/core/libgrokj2k.pc.cmake.in	2026-01-28 13:07:52.308870903 +0300
 @@ -9,5 +9,5 @@
  Description: Core JPEG 2000 codec (Part 1)
  URL: https://grokcompression.com
