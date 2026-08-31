@@ -1,0 +1,138 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 2c84571..09b2747 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -42,7 +42,7 @@ set(GROK_CORE_NAME grokj2k)
+ set(GROK_CODEC_NAME grokj2kcodec)
+ set(GROK_PLUGIN_NAME grokj2k_plugin)
+ 
+-set(CMAKE_CXX_STANDARD 23)
++set(CMAKE_CXX_STANDARD 20)
+ set(CMAKE_CXX_STANDARD_REQUIRED ON)
+ 
+ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+diff --git a/src/lib/codec/common/common.h b/src/lib/codec/common/common.h
+index 3317431..2f6f452 100644
+--- a/src/lib/codec/common/common.h
++++ b/src/lib/codec/common/common.h
+@@ -31,6 +31,7 @@
+ 
+ #include "grok.h"
+ #include "FileOrchestratorIO.h"
++#include "grk_compat.h"
+ 
+ #if defined(_WIN32)
+ #define GRK_FSEEK(stream, offset, whence) _fseeki64(stream, /* __int64 */ offset, whence)
+@@ -132,11 +133,11 @@ inline T swap(T x)
+   if constexpr(sizeof(T) == 1)
+     return x;
+   else if constexpr(sizeof(T) == 2)
+-    return (T)std::byteswap((uint16_t)x);
++    return (T)grk::byteswap((uint16_t)x);
+   else if constexpr(sizeof(T) == 4)
+-    return (T)std::byteswap((uint32_t)x);
++    return (T)grk::byteswap((uint32_t)x);
+   else
+-    return (T)std::byteswap((uint64_t)x);
++    return (T)grk::byteswap((uint64_t)x);
+ }
+ template<typename T>
+ inline T endian(T x, bool to_big_endian)
+diff --git a/src/lib/core/fileformat/FileFormatJP2Family.cpp b/src/lib/core/fileformat/FileFormatJP2Family.cpp
+index 19c51b7..fe009bf 100644
+--- a/src/lib/core/fileformat/FileFormatJP2Family.cpp
++++ b/src/lib/core/fileformat/FileFormatJP2Family.cpp
+@@ -20,6 +20,7 @@
+ 
+ #include "CodeStreamLimits.h"
+ #include "grk_exceptions.h"
++#include "grk_compat.h"
+ #include "TileWindow.h"
+ #include "Quantizer.h"
+ #include "Logger.h"
+@@ -238,7 +239,7 @@ static uint32_t toBigEndian(uint32_t value)
+   if constexpr(std::endian::native == std::endian::big)
+     return value;
+   else
+-    return std::byteswap(value);
++    return grk::byteswap(value);
+ }
+ 
+ void FileFormatJP2Family::updateSuperBoxes(uint64_t boxBytes)
+diff --git a/src/lib/core/util/grk_compat.h b/src/lib/core/util/grk_compat.h
+new file mode 100644
+index 0000000..beef652
+--- /dev/null
++++ b/src/lib/core/util/grk_compat.h
+@@ -0,0 +1,70 @@
++#pragma once
++
++#include <version>
++
++#ifdef __cpp_lib_byteswap
++#include <bit>
++
++namespace grk {
++
++// Используем стандартную функцию из C++23
++using std::byteswap;
++
++} // namespace grk
++
++#else
++
++#include <concepts>
++#include <cstdint>
++#include <cstring>
++
++namespace grk {
++
++template <std::integral T>
++constexpr T byteswap(T value) noexcept {
++    if constexpr (sizeof(T) == 1) {
++        return value;
++    } else if constexpr (sizeof(T) == 2) {
++        #if defined(_MSC_VER) && !defined(__clang__)
++        return _byteswap_ushort(value);
++        #elif defined(__GNUC__) || defined(__clang__)
++        return __builtin_bswap16(value);
++        #else
++        return static_cast<T>((value << 8) | (value >> 8));
++        #endif
++    } else if constexpr (sizeof(T) == 4) {
++        #if defined(_MSC_VER) && !defined(__clang__)
++        return _byteswap_ulong(value);
++        #elif defined(__GNUC__) || defined(__clang__)
++        return __builtin_bswap32(value);
++        #else
++        return static_cast<T>(
++            ((value & 0x000000FF) << 24) |
++            ((value & 0x0000FF00) << 8)  |
++            ((value & 0x00FF0000) >> 8)  |
++            ((value & 0xFF000000) >> 24)
++        );
++        #endif
++    } else if constexpr (sizeof(T) == 8) {
++        #if defined(_MSC_VER) && !defined(__clang__)
++        return _byteswap_uint64(value);
++        #elif defined(__GNUC__) || defined(__clang__)
++        return __builtin_bswap64(value);
++        #else
++        return static_cast<T>(
++            ((value & 0x00000000000000FFULL) << 56) |
++            ((value & 0x000000000000FF00ULL) << 40) |
++            ((value & 0x0000000000FF0000ULL) << 24) |
++            ((value & 0x00000000FF000000ULL) << 8)  |
++            ((value & 0x0000FF0000000000ULL) >> 8)  |
++            ((value & 0x00FF000000000000ULL) >> 24) |
++            ((value & 0xFF00000000000000ULL) >> 40) |
++            ((value & 0xFFFFFFFFFFFFFFFFULL) >> 56)
++        );
++        #endif
++    }
++}
++
++} // namespace grk
++
++#endif
+\ No newline at end of file

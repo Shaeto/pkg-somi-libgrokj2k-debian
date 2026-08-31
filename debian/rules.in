@@ -1,6 +1,7 @@
 #!/usr/bin/make -f
 #export DH_VERBOSE=1
 
+export DEB_BUILD_MAINT_OPTIONS = hardening=+all optimize=-lto
 
 vafilt = $(subst $(2)=,,$(filter $(2)=%,$(1)))
 DPKG_VARS := $(shell dpkg-architecture)
@@ -30,7 +31,8 @@ CMAKE_EXTRA_FLAGS += -DCMAKE_BUILD_TYPE:STRING=Release \
   -DCMAKE_INSTALL_BINDIR=lib/${package_owner} \
   -DCMAKE_INSTALL_LIBDIR=${target_libdir} \
   -DCMAKE_INSTALL_INCLUDEDIR=${target_includedir} \
-  -DCMAKE_CXX_STANDARD=20
+  -DCMAKE_CXX_STANDARD=20 \
+  -DCMAKE_INTERPROCEDURAL_OPTIMIZATION:BOOL=OFF
 
 override_dh_auto_configure:
 	dh_auto_configure -- $(CMAKE_EXTRA_FLAGS)
