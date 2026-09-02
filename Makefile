@@ -5,8 +5,8 @@ else
   PACKAGE_PREFIX = $(PACKAGE_OWNER)-
 endif
 PACKAGE_NAME ?= $(PACKAGE_PREFIX)libgrokj2k
-PACKAGE_VERSION ?= 20.4.0
-PACKAGE_SRC ?= https://github.com/GrokImageCompression/grok/releases/download/v20.4.0/source-full.tar.gz
+PACKAGE_VERSION ?= 20.4.1
+PACKAGE_SRC ?= https://github.com/GrokImageCompression/grok/releases/download/v20.4.1/source-full.tar.gz
 PACKAGE_FILE = $(PACKAGE_OWNER)-libgrokj2k-$(PACKAGE_VERSION).tar.gz
 FILENAME = SOURCES/$(PACKAGE_FILE)
 
@@ -52,7 +52,7 @@ prepare: control-stamp
 deb: sources prepare
 	@if [ -n "$$DH_BSIGN_KEYID" ]; then apt-get install --no-install-recommends -y bsign ; fi
 	cd build/deb/$(PACKAGE_NAME)-$(PACKAGE_VERSION) ; sudo mk-build-deps -i -r -t "apt-get --no-install-recommends -y"
-	cd build/deb/$(PACKAGE_NAME)-$(PACKAGE_VERSION) ; dpkg-buildpackage -uc -us -j$(shell nproc)
+	cd build/deb/$(PACKAGE_NAME)-$(PACKAGE_VERSION) ; dpkg-buildpackage -uc -us -j$(shell nproc) -P$(GROK_BUILD_PROFILES)
 
 clean:
 	rm -f control-stamp

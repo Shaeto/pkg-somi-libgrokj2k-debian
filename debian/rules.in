@@ -1,7 +1,8 @@
 #!/usr/bin/make -f
 #export DH_VERBOSE=1
 
-export DEB_BUILD_MAINT_OPTIONS = hardening=+all optimize=-lto
+#export DEB_BUILD_MAINT_OPTIONS = hardening=+all optimize=-lto
+export DEB_BUILD_MAINT_OPTIONS = hardening=+all
 
 vafilt = $(subst $(2)=,,$(filter $(2)=%,$(1)))
 DPKG_VARS := $(shell dpkg-architecture)
@@ -17,22 +18,29 @@ target_includedir = include/${package_owner}
 # as per upstream request:
 export DEB_CXXFLAGS_MAINT_APPEND = -fvisibility=hidden
 
+ifneq ($(filter debug,$(DEB_BUILD_PROFILES)),)
+  CMAKE_BUILD_TYPE = Debug
+  export DEB_BUILD_OPTIONS=noststrip noopt
+else
+  CMAKE_BUILD_TYPE = Release
+endif
+
 %:
 	dh $@
 
-CMAKE_EXTRA_FLAGS += -DCMAKE_BUILD_TYPE:STRING=Release \
+CMAKE_EXTRA_FLAGS += -DCMAKE_BUILD_TYPE=$(CMAKE_BUILD_TYPE) \
   -DFETCHCONTENT_FULLY_DISCONNECTED:BOOL=OFF \
   -DCMAKE_SKIP_RPATH:BOOL=ON \
   -DBUILD_TESTING:BOOL=OFF \
   -DGRK_BUILD_DOC:BOOL=ON \
-  -DGRK_BUILD_LCMS2:BOOL=OFF \
-  -DGRK_BUILD_LIBPNG:BOOL=OFF \
-  -DGRK_BUILD_LIBTIFF:BOOL=OFF \
+  -DGRK_BUILD_JPEG:BOOL=OFF \
+  -DGRK_BUILD_LCMS2:BOOL=ON \
+  -DGRK_BUILD_LIBPNG:BOOL=ON \
+  -DGRK_BUILD_LIBTIFF:BOOL=ON \
   -DCMAKE_INSTALL_BINDIR=lib/${package_owner} \
   -DCMAKE_INSTALL_LIBDIR=${target_libdir} \
   -DCMAKE_INSTALL_INCLUDEDIR=${target_includedir} \
-  -DCMAKE_CXX_STANDARD=20 \
-  -DCMAKE_INTERPROCEDURAL_OPTIMIZATION:BOOL=OFF
+  -DCMAKE_CXX_STANDARD=20
 
 override_dh_auto_configure:
 	dh_auto_configure -- $(CMAKE_EXTRA_FLAGS)
