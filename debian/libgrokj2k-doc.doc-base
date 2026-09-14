@@ -1,0 +1,9 @@
+Document: libgrokj2k
+Title: libgrokj2k API Manual
+Author: libgrokj2k project
+Abstract: This manual describes the API of Grok, a JPEG 2000 library.
+Section: Programming
+
+Format: HTML
+Index: /usr/share/doc/libgrokj2k/html/index.html
+Files: /usr/share/doc/libgrokj2k/html/*.html
