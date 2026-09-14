@@ -63,6 +63,10 @@ override_dh_install:
 	mv -f debian/tmp/usr/lib/$(DEB_TARGET_MULTIARCH)/pkgconfig/libgrokj2kcodec.pc debian/tmp/usr/lib/$(DEB_TARGET_MULTIARCH)/pkgconfig/${package_prefix}libgrokj2kcodec.pc
 	dh_install
 
+override_dh_md5sums:
+	debian/dh_bsign
+	dh_md5sums
+
 VER_FULL = $(shell dpkg-parsechangelog -Sversion | cut -d - -f 1)
 
 debian/%.1: debian/grk_common.1.in

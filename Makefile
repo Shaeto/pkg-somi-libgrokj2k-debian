@@ -50,7 +50,7 @@ prepare: control-stamp
 	    $$f > $(PACKAGE_PREFIX)$$f ; rm -f $$f ; done
 
 deb: sources prepare
-	@if [ -n "$$DH_BSIGN_KEYID" ]; then apt-get install --no-install-recommends -y bsign ; fi
+	@if [ -n "$$DH_BSIGN_KEYID" ]; then sudo apt-get install --no-install-recommends -y bsign ; fi
 	cd build/deb/$(PACKAGE_NAME)-$(PACKAGE_VERSION) ; sudo mk-build-deps -i -r -t "apt-get --no-install-recommends -y"
 	cd build/deb/$(PACKAGE_NAME)-$(PACKAGE_VERSION) ; dpkg-buildpackage -uc -us -j$(shell nproc) -P$(GROK_BUILD_PROFILES)
 
