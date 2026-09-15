@@ -24,7 +24,7 @@ build_deb:
     - git clone https://git@git.sourcecraft.dev/evgeny-sabelskiy/pkg-somi-libgrokj2k-debian.git
     - cd pkg-somi-libgrokj2k-debian
     - mkdir -p my-package/DEBIAN
-    - [ -f "$HOME/.secret/somi_codesign_key.id" ] && DH_BSIGN_KEYID=$(cat $HOME/.secret/somi_codesign_key.id) DH_BSIGN_PASS_FILE=$HOME/.secret/somi_codesign_key.psw make deb || make deb
+    - '[ -f "$HOME/.secret/somi_codesign_key.id" ] && DH_BSIGN_KEYID=$(cat $HOME/.secret/somi_codesign_key.id) DH_BSIGN_PASS_FILE=$HOME/.secret/somi_codesign_key.psw make deb || make deb'
     - mkdir -p "dist_${ASTRA_VERSION}"
     - mv *.deb "dist_${ASTRA_VERSION}/"
   artifacts:
