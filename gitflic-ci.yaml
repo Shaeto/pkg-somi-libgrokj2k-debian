@@ -36,8 +36,6 @@ build_deb:
 upload_to_company:
   stage: upload
   image: curlimages/curl:latest
-  needs:
-    - build_deb
   parallel:
     matrix:
       - ASTRA_VERSION: "se-1.8"
