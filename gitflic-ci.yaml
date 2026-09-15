@@ -22,16 +22,48 @@ build_deb:
 
   when: manual
 
+  before_scripts:
+    - apt-get update -y
+    - apt-get install -y dpkg-dev devscripts debhelper git gpg
+    - apt-get update && apt-get install -y dpkg-dev
+    - |
+      # если был предоставлен приватный ключ для подписи
+      if [ -n "$GPG_CODESIGN_KEY_BASE64" ] ; then
+        # подготавливаем среду gnupg
+        mkdir -p ~/.gnupg
+        chmod 700 ~/.gnupg
+        # импортируем ключ
+        echo "$GPG_CODESIGN_KEY_BASE64" | base64 -d | gpg --batch --import
+        if [ -n "$GPG_CODESIGN_KEY_PASS" ] ; then
+          mkdir ~/.secret
+          export DH_BSIGN_PASS_FILE=~/.secret/codesign_key.psw
+          echo "$GPG_CODESIGN_KEY_PASS" > $DH_BSIGN_PASS_FILE
+        fi
+        # извлекаем fingerprint ключа для его дальнейшей идентификации
+        # для упрощения считаем что ключ у нас один в списке
+        export DH_BSIGN_KEYID=$(gpg --with-colons --list-secret-keys | awk -F: '/^fpr:/ {print $10; exit}')
+        echo "allow-preset-passphrase" >> ~/.gnupg/gpg-agent.conf
+        gpg-connect-agent reloadagent /bye
+      fi
+
   script:
     - echo "Начало сборки для ${DISTRO} (${ARCH})"
-    - apt-get update -y
-    - apt-get install -y dpkg-dev devscripts debhelper git
-    - apt-get update && apt-get install -y dpkg-dev
     - git clone https://git@git.sourcecraft.dev/evgeny-sabelskiy/pkg-somi-libgrokj2k-debian.git
     - cd pkg-somi-libgrokj2k-debian
-    - '[ -f "$HOME/.secret/somi_codesign_key.id" ] && DH_BSIGN_KEYID=$(cat $HOME/.secret/somi_codesign_key.id) DH_BSIGN_PASS_FILE=$HOME/.secret/somi_codesign_key.psw make deb || make deb'
+    - make deb
     - mkdir -p "dist_${DISTRO}_${ARCH}"
-    - mv *.deb "dist_${DISTRO}_${ARCH}"
+    - mv build/deb/*.deb "dist_${DISTRO}_${ARCH}"
+
+  after_script:
+    # Очищаем ключи в целях безопасности
+    - gpg --logout-all || true
+    - |
+      if [ -d ~/.secret ] ; then
+        rm -rf ~/.secret
+      fi
+      if [ -d ~/.gnupg ] ; then
+        rm -rf ~/.gnupg
+      fi
 
   artifacts:
     name: "deb-package"
