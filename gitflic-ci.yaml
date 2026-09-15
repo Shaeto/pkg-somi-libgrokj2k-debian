@@ -15,8 +15,8 @@ build_deb:
   parallel:
     matrix:
       - DISTRO: "alse1.8"
-        BUILD_IMAGE: "registry.astralinux.ru/astra/se18:latest"
         ARCH: "amd64"
+        BUILD_IMAGE: "registry.astralinux.ru/astra/se18:latest"
 
   image: $BUILD_IMAGE
 
@@ -53,6 +53,7 @@ upload_to_company:
         matrix:
           - DISTRO: "alse1.8"
             ARCH: "amd64"
+            BUILD_IMAGE: "registry.astralinux.ru/astra/se18:latest"
   script:
     - |
       TARGET_DIR="dist_${DISTRO}_${ARCH}"
