@@ -16,6 +16,7 @@ build_deb:
     matrix:
       - ASTRA_VERSION: "se-1.8"
         ASTRA_IMAGE: "registry.astralinux.ru/astra/se18:latest"
+  when: manual
   script:
     - echo "Начало сборки для версии Astra Linux:${ASTRA_VERSION}"
     - apt-get update -y
@@ -60,5 +61,3 @@ upload_to_company:
           
         echo -e "\nУспешно отправлен."
       done
-  only:
-    - main
