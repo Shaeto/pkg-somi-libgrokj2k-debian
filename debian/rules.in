@@ -67,6 +67,9 @@ override_dh_md5sums:
 	debian/dh_bsign
 	dh_md5sums
 
+override_dh_shlibdeps:
+	dh_shlibdeps -l$(CURDIR)/debian/tmp/usr/lib/$(DEB_TARGET_MULTIARCH)/${package_owner}/
+
 VER_FULL = $(shell dpkg-parsechangelog -Sversion | cut -d - -f 1)
 
 debian/%.1: debian/grk_common.1.in

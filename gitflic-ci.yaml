@@ -25,7 +25,6 @@ build_deb:
   before_scripts:
     - apt-get update -y
     - apt-get install -y dpkg-dev devscripts debhelper git gpg
-    - apt-get update && apt-get install -y dpkg-dev
     - |
       # если был предоставлен приватный ключ для подписи
       if [ -n "$GPG_CODESIGN_KEY_BASE64" ] ; then
