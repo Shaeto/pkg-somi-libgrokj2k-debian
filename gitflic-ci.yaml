@@ -5,6 +5,12 @@ variables:
   PACKAGE_NAME: "somi-libgrokj2k"
   BUILD_DIR: "build_output"
 
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "web"
+      when: always
+    - when: never
+
 stages:
   - build
   - upload
@@ -20,9 +26,7 @@ build_deb:
 
   image: $BUILD_IMAGE
 
-  when: manual
-
-  before_scripts:
+  before_script:
     - apt-get update -y
     - apt-get install -y dpkg-dev devscripts debhelper git gpg sudo
     - |
