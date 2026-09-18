@@ -1,0 +1,30 @@
+--- a/src/lib/codec/CMakeLists.txt	2026-09-18 09:18:57.270711293 +0300
++++ b/src/lib/codec/CMakeLists.txt	2026-09-18 09:20:16.300997509 +0300
+@@ -84,6 +84,12 @@
+ 	target_link_options(${GROK_CODEC_NAME} PRIVATE "LINKER:-z,now")
+ endif()
+ 
++# Inject absolute RPATH to allow dependent targets to find the library in its custom installation directory
++set(GROK_CODEC_FINAL_RPATH "${CMAKE_INSTALL_PREFIX}/${CMAKE_INSTALL_LIBDIR}")
++target_link_options(${GROK_CODEC_NAME} INTERFACE 
++  "LINKER:-rpath,${GROK_CODEC_FINAL_RPATH}"
++)
++
+ # mips needs explicit linker flag to disable executable stack
+ if (GRK_ARCH MATCHES "mips")
+   target_link_options(${GROK_CORE_NAME} PRIVATE "LINKER:-z,noexecstack")
+--- a/src/lib/core/CMakeLists.txt	2026-09-18 09:15:17.894925222 +0300
++++ b/src/lib/core/CMakeLists.txt	2026-09-18 09:22:33.909497962 +0300
+@@ -269,6 +269,12 @@
+   target_link_options(${GROK_CORE_NAME} PRIVATE "LINKER:-z,now")
+ endif()
+ 
++# Inject absolute RPATH to allow dependent targets to find the library in its custom installation directory
++set(GROK_CORE_FINAL_RPATH "${CMAKE_INSTALL_PREFIX}/${CMAKE_INSTALL_LIBDIR}")
++target_link_options(${GROK_CORE_NAME} INTERFACE 
++  "LINKER:-rpath,${GROK_CORE_FINAL_RPATH}"
++)
++
+ # link to libatomic for these architectures
+ if (GRK_ARCH MATCHES "armv7l|armv8l|m68k|mips|sh4|ppc|riscv64")
+   target_link_libraries(${GROK_CORE_NAME} PUBLIC atomic)
