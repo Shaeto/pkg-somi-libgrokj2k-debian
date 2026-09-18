@@ -1,5 +1,6 @@
 somi_grok_20_4_cpp20_compat.diff
 somi_grok_20_4_fix_cmake_path.diff
 somi_grok_20_4_split_cmake_targets.diff
+somi_grok_20_4_set_rpath_linker_opt.diff
 libgrokj2kcodec.pc.cmake.in.diff
 libgrokj2k.pc.cmake.in.diff
