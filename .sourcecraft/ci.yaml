@@ -1,0 +1,52 @@
+workflows:
+  build-deb:
+    tasks:
+      - name: build-deb-task
+        run_as_root: true
+        env:
+          GPG_CODESIGN_KEY_BASE64: ${{ secrets.GPG_CODESIGN_KEY_BASE64 }}
+          GPG_CODESIGN_KEY_PASS: ${{ secrets.GPG_CODESIGN_KEY_PASS }}
+        cubes:
+          - name: build-deb
+            image: docker.io/library/debian:13-slim
+            script:
+              - |
+                set -eou pipefail
+
+                cleanup() {
+                  echo "==> Очистка секретных данных"
+                  gpg --logout-all || true
+                  rm -rf ~/.secret ~/.gnupg
+                }
+                trap cleanup EXIT
+
+                echo "==> Установка базовых инструментов сборки"
+                apt-get update -y
+                apt-get install -y --no-install-recommends \
+                  curl ca-certificates dpkg-dev devscripts debhelper \
+                  gpg sudo make gawk
+
+                echo "==> Подготовка окружения подписи (если предоставлен секрет)"
+                if [ -n "${GPG_CODESIGN_KEY_BASE64:-}" ] ; then
+                  mkdir -p ~/.gnupg
+                  chmod 700 ~/.gnupg
+                  echo "${GPG_CODESIGN_KEY_BASE64}" | base64 -d | gpg --batch --import
+
+                  if [ -n "${GPG_CODESIGN_KEY_PASS:-}" ] ; then
+                    mkdir -p ~/.secret
+                    export DH_BSIGN_PASS_FILE=~/.secret/codesign_key.psw
+                    echo "${GPG_CODESIGN_KEY_PASS}" > "${DH_BSIGN_PASS_FILE}"
+                  fi
+
+                  export DH_BSIGN_KEYID=$(gpg --with-colons --list-secret-keys | awk -F: '/^fpr:/ {print $10; exit}')
+                  echo "allow-preset-passphrase" >> ~/.gnupg/gpg-agent.conf
+                  gpg-connect-agent reloadagent /bye
+                else
+                  echo "Секрет GPG_CODESIGN_KEY_BASE64 не задан: сборка будет без подписи"
+                fi
+
+                echo "==> Сборка deb-пакета"
+                make deb
+            artifacts:
+              paths:
+                - build/deb/*.deb
