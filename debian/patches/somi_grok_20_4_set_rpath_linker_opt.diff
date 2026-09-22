@@ -12,7 +12,7 @@
 +
  # mips needs explicit linker flag to disable executable stack
  if (GRK_ARCH MATCHES "mips")
-   target_link_options(${GROK_CORE_NAME} PRIVATE "LINKER:-z,noexecstack")
+   target_link_options(${GROK_CODEC_NAME} PRIVATE "LINKER:-z,noexecstack")
 --- a/src/lib/core/CMakeLists.txt	2026-09-18 09:15:17.894925222 +0300
 +++ b/src/lib/core/CMakeLists.txt	2026-09-18 09:22:33.909497962 +0300
 @@ -269,6 +269,12 @@
