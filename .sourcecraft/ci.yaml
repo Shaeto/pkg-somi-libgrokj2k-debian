@@ -1,16 +1,26 @@
+tokens:
+  SERVICE_CONNECTION:
+    service_connection: registry-transport-service-connection
+    scope: org
+
 workflows:
   build-deb:
     tasks:
       - name: build-deb-task
         run_as_root: true
         env:
-          GPG_CODESIGN_KEY_BASE64: ${{ secrets.GPG_CODESIGN_KEY_BASE64 }}
-          GPG_CODESIGN_KEY_PASS: ${{ secrets.GPG_CODESIGN_KEY_PASS }}
+#          GPG_CODESIGN_KEY_BASE64: ${{ secrets.GPG_CODESIGN_KEY_BASE64 }}
+#          GPG_CODESIGN_KEY_PASS: ${{ secrets.GPG_CODESIGN_KEY_PASS }}
           DEB_COMPONENT: "main"
           DISTRO: "trixie"
-          REGISTRY_USERNAME: ${{ secrets.CI_REGISTRY_USER }}
-          REGISTRY_PASSWORD: ${{ secrets.REGISTRY_TRANSPORT_TOKEN }}
+          REGISTRY_URL: "https://registry.yandexcloud.net/debian/cn1opanr3c57rsgectr8/"
         cubes:
+          - name: get-iam-token
+            env:
+              ID_TOKEN: ${{ tokens.SERVICE_CONNECTION.id_token }}
+              YC_SA_ID: ${{ tokens.SERVICE_CONNECTION.service_account_id }}
+            image: cr.yandex/sourcecraft/yc-iam:latest
+
           - name: build-deb
             image: docker.io/library/debian:13-slim
             script:
@@ -56,6 +66,9 @@ workflows:
                 - build/deb/*.deb
 
           - name: upload-deb
+            env:
+              REGISTRY_USERNAME: "iam"
+              REGISTRY_PASSWORD: ${{ cubes.get-iam-token.outputs.IAM_TOKEN }}
             image: docker.io/curlimages/curl:latest
             script:
               - |
@@ -76,7 +89,7 @@ workflows:
                     --url-query "comp=${DEB_COMPONENT}" \
                     --user "${REGISTRY_USERNAME}:${REGISTRY_PASSWORD}" \
                     --upload-file "${file}" \
-                    "https://registry.yandexcloud.net/debian/cn1sfai7t053rumqsat9/"
+                    "${REGISTRY_URL}"
                   echo ""
                   echo "Успешно отправлен."
                 done
