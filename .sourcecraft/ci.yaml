@@ -29,7 +29,7 @@ workflows:
 
                 cleanup() {
                   echo "==> Очистка секретных данных"
-                  gpg --logout-all || true
+                  /usr/bin/gpg-connect-agent reloadagent /bye || true
                   rm -rf ~/.secret ~/.gnupg
                 }
                 trap cleanup EXIT
@@ -38,7 +38,7 @@ workflows:
                 apt-get update -y
                 apt-get install -y --no-install-recommends \
                   curl ca-certificates dpkg-dev devscripts debhelper \
-                  gpg sudo make gawk
+                  gpg sudo make gawk equivs
 
                 echo "==> Подготовка окружения подписи (если предоставлен секрет)"
                 if [ -n "${GPG_CODESIGN_KEY_BASE64:-}" ] ; then

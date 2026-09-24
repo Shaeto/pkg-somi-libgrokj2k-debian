@@ -28,7 +28,7 @@ build_deb:
 
   before_script:
     - apt-get update -y
-    - apt-get install -y dpkg-dev devscripts debhelper curl gpg sudo
+    - apt-get install -y dpkg-dev devscripts debhelper equivs curl gpg sudo
     - |
       # если был предоставлен приватный ключ для подписи
       if [ -n "${GPG_CODESIGN_KEY_BASE64}" ] ; then
@@ -55,7 +55,7 @@ build_deb:
 
   after_script:
     # Очищаем ключи в целях безопасности
-    - gpg --logout-all || true
+    - /usr/bin/gpg-connect-agent reloadagent /bye || true
     - |
       if [ -d ~/.secret ] ; then
         rm -rf ~/.secret
