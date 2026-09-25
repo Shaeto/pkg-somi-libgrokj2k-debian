@@ -13,7 +13,7 @@ workflows:
 #          GPG_CODESIGN_KEY_PASS: ${{ secrets.GPG_CODESIGN_KEY_PASS }}
           DEB_COMPONENT: "main"
           DISTRO: "trixie"
-          REGISTRY_URL: "https://registry.yandexcloud.net/debian/cn1opanr3c57rsgectr8/"
+          REGISTRY_URL: "https://registry.yandexcloud.net/debian/cn1opanr3c57rsgectr8"
         cubes:
           - name: get-iam-token
             env:
@@ -89,7 +89,7 @@ workflows:
                     --url-query "comp=${DEB_COMPONENT}" \
                     --user "${REGISTRY_USERNAME}:${REGISTRY_PASSWORD}" \
                     --upload-file "${file}" \
-                    "${REGISTRY_URL}"
+                    "${REGISTRY_URL}/upload/"
                   echo ""
                   echo "Успешно отправлен."
                 done
