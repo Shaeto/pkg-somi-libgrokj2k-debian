@@ -51,6 +51,7 @@ build_deb:
 
   script:
     - echo "Начало сборки для ${DISTRO} (${ARCH})"
+    - mkdir -p build_logs
     - make deb > build_logs/compile.log 2>&1
 
   after_script:
