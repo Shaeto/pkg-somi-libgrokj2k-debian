@@ -1,3 +1,9 @@
+${package_prefix}libgrokj2k (20.4.25-1) unstable; urgency=medium
+
+    * libgrokj2k SOMI specific version 20.4.25
+
+ -- Evgeny Sabelskiy <evgeny.sabelskiy@yandex.ru>  Fri, 06 Nov 2026 17:42:00 +0300
+
 ${package_prefix}libgrokj2k (20.4.24-1) unstable; urgency=medium
 
     * libgrokj2k SOMI specific version 20.4.24
