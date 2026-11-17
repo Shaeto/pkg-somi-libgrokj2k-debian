@@ -10,6 +10,16 @@ PACKAGE_SRC ?= https://github.com/GrokImageCompression/grok/releases/download/v2
 PACKAGE_FILE = $(PACKAGE_OWNER)-libgrokj2k-$(PACKAGE_VERSION).tar.gz
 FILENAME = SOURCES/$(PACKAGE_FILE)
 
+# --- Определение дистрибутива из /etc/os-release ---
+OS_ID := $(shell . /etc/os-release && echo $$ID)
+OS_VERSION := $(shell . /etc/os-release && echo $$VERSION_ID)
+OS_CODENAME := $(shell . /etc/os-release && echo $$VERSION_CODENAME)
+
+DIST_SUFFIX ?= ~$(OS_ID)$(OS_VERSION)
+DIST_NAME ?= $(if $(OS_CODENAME),$(OS_CODENAME),unstable)
+
+BUILD_DIR = build/deb/$(PACKAGE_NAME)-$(PACKAGE_VERSION)
+
 sources: $(FILENAME)
 	rm -f control-stamp
 
@@ -24,35 +34,39 @@ control-stamp: debian/control.in debian/rules.in
 
 prepare: control-stamp
 	if [ -e build ] ; then rm -rf build ; fi
-	mkdir -p build/deb/$(PACKAGE_NAME)-$(PACKAGE_VERSION)
+	mkdir -p $(BUILD_DIR)
 	ln -s ../../SOURCES/$(PACKAGE_FILE) build/deb/$(PACKAGE_NAME)_$(PACKAGE_VERSION).orig.tar.gz
-	cd build/deb/$(PACKAGE_NAME)-$(PACKAGE_VERSION) ; tar -xzf ../../../SOURCES/$(PACKAGE_FILE) --strip-components=1
-	cp -af debian build/deb/$(PACKAGE_NAME)-$(PACKAGE_VERSION)
-	cd build/deb/$(PACKAGE_NAME)-$(PACKAGE_VERSION)/debian ; for f in $$(ls -1 *.in | sed -e "s/\.in$$//"); do sed \
+	cd $(BUILD_DIR) ; tar -xzf ../../../SOURCES/$(PACKAGE_FILE) --strip-components=1
+	cp -af debian $(BUILD_DIR)
+	cd $(BUILD_DIR)/debian ; for f in $$(ls -1 *.in | sed -e "s/\.in$$//"); do sed \
 	    -e "s/\$${package_owner}/$(PACKAGE_OWNER)/g" \
 	    -e "s/\$${package_prefix}/$(PACKAGE_PREFIX)/g" \
 	    $$f.in > $$f ; rm -f $$f.in ; done
-	cd build/deb/$(PACKAGE_NAME)-$(PACKAGE_VERSION)/debian ; for f in $$(ls -1 *.dirs); do sed \
+	cd $(BUILD_DIR)/debian ; for f in $$(ls -1 *.dirs); do sed \
 	    -e "s/\$${package_owner}/$(PACKAGE_OWNER)/g" \
 	    -e "s/\$${package_prefix}/$(PACKAGE_PREFIX)/g" \
 	    $$f > $(PACKAGE_PREFIX)$$f ; rm -f $$f ; done
-	cd build/deb/$(PACKAGE_NAME)-$(PACKAGE_VERSION)/debian ; for f in $$(ls -1 *.install); do sed \
+	cd $(BUILD_DIR)/debian ; for f in $$(ls -1 *.install); do sed \
 	    -e "s/\$${package_owner}/$(PACKAGE_OWNER)/g" \
 	    -e "s/\$${package_prefix}/$(PACKAGE_PREFIX)/g" \
 	    $$f > $(PACKAGE_PREFIX)$$f ; rm -f $$f ; done
-	cd build/deb/$(PACKAGE_NAME)-$(PACKAGE_VERSION)/debian ; for f in $$(ls -1 *.docs); do sed \
+	cd $(BUILD_DIR)/debian ; for f in $$(ls -1 *.docs); do sed \
 	    -e "s/\$${package_owner}/$(PACKAGE_OWNER)/g" \
 	    -e "s/\$${package_prefix}/$(PACKAGE_PREFIX)/g" \
 	    $$f > $(PACKAGE_PREFIX)$$f ; rm -f $$f ; done
-	cd build/deb/$(PACKAGE_NAME)-$(PACKAGE_VERSION)/debian ; for f in $$(ls -1 *.doc-base); do sed \
+	cd $(BUILD_DIR)/debian ; for f in $$(ls -1 *.doc-base); do sed \
 	    -e "s/\$${package_owner}/$(PACKAGE_OWNER)/g" \
 	    -e "s/\$${package_prefix}/$(PACKAGE_PREFIX)/g" \
 	    $$f > $(PACKAGE_PREFIX)$$f ; rm -f $$f ; done
+	# Модификация версии в копии debian/changelog
+	cd $(BUILD_DIR) && \
+	    BASE_VER=$$(dpkg-parsechangelog -S Version) && \
+	    sed -i "1s/($${BASE_VER}) [^;]*/($${BASE_VER}$(DIST_SUFFIX)) $(DIST_NAME)/" debian/changelog
 
 deb: sources prepare
 	@if [ -n "$$DH_BSIGN_KEYID" ]; then sudo apt-get install --no-install-recommends -y bsign ; fi
-	cd build/deb/$(PACKAGE_NAME)-$(PACKAGE_VERSION) ; sudo mk-build-deps -i -r -t "apt-get --no-install-recommends -y"
-	cd build/deb/$(PACKAGE_NAME)-$(PACKAGE_VERSION) ; dpkg-buildpackage -uc -us -j$(shell nproc) -P$(GROK_BUILD_PROFILES)
+	cd $(BUILD_DIR) ; sudo mk-build-deps -i -r -t "apt-get --no-install-recommends -y"
+	cd $(BUILD_DIR) ; dpkg-buildpackage -uc -us -j$(shell nproc) -P$(PACKAGE_BUILD_PROFILES)
 
 clean:
 	rm -f control-stamp
