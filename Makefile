@@ -36,7 +36,7 @@ prepare: control-stamp
 	if [ -e build ] ; then rm -rf build ; fi
 	mkdir -p $(BUILD_DIR)
 	ln -s ../../SOURCES/$(PACKAGE_FILE) build/deb/$(PACKAGE_NAME)_$(PACKAGE_VERSION).orig.tar.gz
-	cd $(BUILD_DIR) ; tar -xzf ../../../SOURCES/$(PACKAGE_FILE) --strip-components=1
+	cd $(BUILD_DIR) ; tar --no-same-owner -xzf ../../../SOURCES/$(PACKAGE_FILE) --strip-components=1
 	cp -af debian $(BUILD_DIR)
 	cd $(BUILD_DIR)/debian ; for f in $$(ls -1 *.in | sed -e "s/\.in$$//"); do sed \
 	    -e "s/\$${package_owner}/$(PACKAGE_OWNER)/g" \
