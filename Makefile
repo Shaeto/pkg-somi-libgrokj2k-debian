@@ -5,8 +5,8 @@ else
   PACKAGE_PREFIX = $(PACKAGE_OWNER)-
 endif
 PACKAGE_NAME ?= $(PACKAGE_PREFIX)libgrokj2k
-PACKAGE_VERSION ?= 20.4.25
-PACKAGE_SRC ?= https://github.com/GrokImageCompression/grok/releases/download/v20.4.25/source-full.tar.gz
+PACKAGE_VERSION ?= 21.0.0
+PACKAGE_SRC ?= https://github.com/GrokImageCompression/grok/releases/download/v21.0.0/source-full.tar.gz
 PACKAGE_FILE = $(PACKAGE_OWNER)-libgrokj2k-$(PACKAGE_VERSION).tar.gz
 FILENAME = SOURCES/$(PACKAGE_FILE)
 
