@@ -1,0 +1,19 @@
+--- a/src/lib/core/t1/part15/coding/ojph_defs.h	2026-12-08 20:50:48.000000000 +0300
++++ b/src/lib/core/t1/part15/coding/ojph_defs.h	2026-12-10 18:01:16.412941578 +0300
+@@ -45,6 +45,7 @@
+ #include <stdexcept>
+ 
+ #include "Logger.h"
++#include "grk_compat.h"
+ 
+ #ifdef _MSC_VER
+ #define OJPH_COMPILER_MSVC
+@@ -110,7 +111,7 @@
+   ui32 val;
+   std::memcpy(&val, p, sizeof(val));
+   if constexpr(std::endian::native == std::endian::big)
+-    val = std::byteswap(val);
++    val = grk::byteswap(val);
+   return val;
+ }
+ 
